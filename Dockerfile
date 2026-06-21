@@ -1,15 +1,13 @@
-FROM eclipse-temurin:21-jdk AS build
+# Stage 1: Build the application
+FROM maven:3.9.0-eclipse-temurin-17-alpine AS build
 WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
 
-COPY . .
-RUN chmod +x mvnw
-RUN ./mvnw clean package -DskipTests
-
-FROM eclipse-temurin:17-jre
+# Stage 2: Create the runtime image
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-
 COPY --from=build /app/target/*.jar app.jar
-
-EXPOSE 8081
-
-ENTRYPOINT ["java","-jar","app.jar"]
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
